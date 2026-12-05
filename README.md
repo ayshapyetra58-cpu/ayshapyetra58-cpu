@@ -18,7 +18,7 @@ Olá! Sou Aysha, de Vargem Grande Paulista – SP. Entusiasta de tecnologia, Eng
 
 <img align="right" width="80" height="240" src="https://placehold.co/80x240/0d1117/0d1117.png" alt="">
 
-<img align="right" alt="Study GIF" height="240px" src="https://raw.githubusercontent.com/ayshapyetra58-cpu/ayshavoid/main/.github/workflows/src/study.gif.gif">
+<img align="right" alt="Study GIF" height="240px" src="https://raw.githubusercontent.com/ayshapyetra58-cpu/ayshapyetra58-cpu/main/.github/workflows/src/study.gif.gif">
 
 <h3 align="left">♱ 𝕮𝖔𝖓𝖓𝖊𝖈𝖙 𝖜𝖎𝖙𝖍 𝖒𝖊</h3>
 
@@ -106,7 +106,7 @@ Olá! Sou Aysha, de Vargem Grande Paulista – SP. Entusiasta de tecnologia, Eng
   <img
     width="100%"
     alt="Gothic Eclipse Snake"
-    src="https://raw.githubusercontent.com/ayshapyetra58-cpu/ayshavoid/output/gothic-snake-v8.svg"
+    src="https://raw.githubusercontent.com/ayshapyetra58-cpu/ayshapyetra58-cpu/output/gothic-snake-v8.svg"
   />
 
 </div>
