@@ -1,4 +1,4 @@
-name: Gothic Snake Animation
+name: Gothic Snake Eclipse
 
 on:
   schedule:
@@ -14,6 +14,7 @@ jobs:
       contents: write
 
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Generate Snake
@@ -21,20 +22,22 @@ jobs:
         with:
           github_user_name: ayshapyetra58-cpu
           outputs: |
-            dist/gothic-snake-v6.svg?color_snake=white&color_dots=%23222222,%23555555,%23888888,%23BBBBBB,%23EEEEEE
+            dist/gothic-snake-v8.svg?color_snake=white&color_dots=%23222222,%23555555,%23888888,%23BBBBBB,%23EEEEEE
 
-      - name: Gothic Effects
+      - name: Gothic Eclipse Effects
         run: |
           python3 <<'PY'
           from pathlib import Path
-          import re
           import random
+          import re
           import xml.etree.ElementTree as ET
 
-          file = Path("dist/gothic-snake-v6.svg")
+          file = Path("dist/gothic-snake-v8.svg")
           svg = file.read_text()
 
           random.seed(15)
+
+          # LONG SNAKE
 
           tail = re.search(
               r'<rect\b[^>]*class="s s3"[^>]*/>',
@@ -57,6 +60,8 @@ jobs:
                   1
               )
 
+          # ANIMATION EFFECTS
+
           styles = """
           .s {
             stroke: white;
@@ -74,38 +79,77 @@ jobs:
           .s.s3 { fill: #aaaaaa; }
 
           @keyframes shadowPulse {
-            0%, 100% { opacity: 0.1; }
-            50% { opacity: 0.85; }
-          }
-
-          @keyframes starPulse {
             0%, 100% { opacity: 0.15; }
             50% { opacity: 1; }
           }
 
+          @keyframes starPulse {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 1; }
+          }
+
+          @keyframes floatingDust {
+            0% {
+              opacity: 0;
+              transform: translateY(5px);
+            }
+            50% {
+              opacity: 0.9;
+            }
+            100% {
+              opacity: 0;
+              transform: translateY(-8px);
+            }
+          }
+
+          @keyframes ghostGlow {
+            0%, 100% { opacity: 0.25; }
+            50% { opacity: 1; }
+          }
+
           .shadowSquare {
-            filter: drop-shadow(0 0 3px white);
-            animation: shadowPulse 3s infinite;
+            filter: drop-shadow(0 0 4px white);
+            animation: shadowPulse 2.5s infinite;
           }
 
           .shadowStar {
-            filter: drop-shadow(0 0 2px white);
+            filter: drop-shadow(0 0 3px white);
             animation: starPulse 2s infinite;
+          }
+
+          .floatingDust {
+            animation: floatingDust 4s infinite;
           }
 
           .particle {
             animation: starPulse 1s infinite;
+            filter: drop-shadow(0 0 3px white);
+          }
+
+          .ghostAura {
+            animation: ghostGlow 1.8s infinite;
+          }
+
+          .barSpark {
+            animation: starPulse 1.5s infinite;
+            filter: drop-shadow(0 0 3px white);
           }
           """
 
+          # SILVER GRADIENT TAIL
+
           for i in range(4, 12):
               shade = 200 - (i - 4) * 17
+
               styles += f"""
               .s.tail{i} {{
                 fill: rgb({shade},{shade},{shade});
                 animation-delay: {(i-3)*100}ms;
+                filter: drop-shadow(0 0 2px white);
               }}
               """
+
+          # HEAD AND ORBITING PARTICLES
 
           head = re.search(
               r'<rect\b[^>]*class="s s0"[^>]*/>',
@@ -113,48 +157,86 @@ jobs:
           )
 
           if head:
-              eyes = """
+              decoration = """
               <g class="s s0">
+
+                <circle class="ghostAura"
+                  cx="8" cy="8" r="11"
+                  style="fill:none;stroke:white;stroke-width:0.5"/>
+
                 <circle cx="5" cy="6" r="1.2"
                   style="fill:black;stroke:none"/>
+
                 <circle cx="11" cy="6" r="1.2"
                   style="fill:black;stroke:none"/>
-                <circle class="particle"
-                  cx="-3" cy="6" r="1"/>
-                <circle class="particle"
-                  cx="19" cy="10" r="1.2"/>
-                <circle class="particle"
-                  cx="8" cy="-4" r="1"/>
-                <circle class="particle"
-                  cx="8" cy="20" r="1"/>
+
+                <g style="fill:white;stroke:none">
+
+                  <animateTransform
+                    attributeName="transform"
+                    type="rotate"
+                    from="0 8 8"
+                    to="360 8 8"
+                    dur="2s"
+                    repeatCount="indefinite"/>
+
+                  <circle class="particle"
+                    cx="8" cy="-5" r="1.2"/>
+
+                  <circle class="particle"
+                    cx="21" cy="8" r="1"/>
+
+                  <circle class="particle"
+                    cx="8" cy="21" r="1.2"/>
+
+                  <circle class="particle"
+                    cx="-5" cy="8" r="1"/>
+
+                  <circle class="particle"
+                    cx="18" cy="-3" r="0.7"/>
+
+                  <circle class="particle"
+                    cx="-3" cy="18" r="0.7"/>
+
+                </g>
+
               </g>
               """
 
               svg = svg.replace(
                   head.group(0),
-                  head.group(0) + eyes,
+                  head.group(0) + decoration,
                   1
               )
 
+          # GLOWING DECORATIVE SQUARES
+
           decorations = []
 
-          for i in range(65):
+          for i in range(85):
               x = random.randint(0, 51) * 16 + 5
               y = random.randint(0, 6) * 16 + 5
               delay = random.uniform(0, 5)
-              color = random.choice(
-                  ["#ffffff", "#cccccc", "#999999"]
-              )
+
+              color = random.choice([
+                  "#ffffff",
+                  "#dddddd",
+                  "#bbbbbb",
+                  "#999999"
+              ])
 
               decorations.append(f"""
               <rect class="shadowSquare"
                 x="{x}" y="{y}"
                 width="6" height="6"
-                rx="1.5" fill="{color}"
+                rx="1.5"
+                fill="{color}"
                 style="animation-delay:-{delay}s"/>
               """)
 
-          for i in range(45):
+          # TWINKLING STARS
+
+          for i in range(65):
               x = random.randint(0, 830)
               y = random.randint(0, 110)
               delay = random.uniform(0, 4)
@@ -162,16 +244,156 @@ jobs:
 
               decorations.append(f"""
               <circle class="shadowStar"
-                cx="{x}" cy="{y}" r="{radius}"
-                fill="#ffffff"
+                cx="{x}" cy="{y}"
+                r="{radius}"
+                fill="white"
                 style="animation-delay:-{delay}s"/>
               """)
 
+          # FLOATING DUST
+
+          for i in range(80):
+              x = random.randint(0, 830)
+              y = random.randint(0, 110)
+              delay = random.uniform(0, 6)
+              radius = random.uniform(0.3, 1.1)
+
+              decorations.append(f"""
+              <circle class="floatingDust"
+                cx="{x}" cy="{y}"
+                r="{radius}"
+                fill="white"
+                style="animation-delay:-{delay}s"/>
+              """)
+
+          # METALLIC BAR GRADIENT
+
+          defs = """
+          <defs>
+
+            <linearGradient id="metalBase"
+              x1="0%" y1="0%"
+              x2="0%" y2="100%">
+
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="35%" stop-color="#888888"/>
+              <stop offset="65%" stop-color="#333333"/>
+              <stop offset="100%" stop-color="#cccccc"/>
+
+            </linearGradient>
+
+            <linearGradient id="metalShine"
+              x1="0%" y1="0%"
+              x2="100%" y2="0%">
+
+              <stop offset="0%"
+                stop-color="white" stop-opacity="0"/>
+
+              <stop offset="50%"
+                stop-color="white" stop-opacity="1"/>
+
+              <stop offset="100%"
+                stop-color="white" stop-opacity="0"/>
+
+            </linearGradient>
+
+          </defs>
+          """
+
+          # LOCATE BOTTOM BAR
+
+          root = ET.fromstring(svg)
+
+          viewbox = root.get(
+              "viewBox", "0 0 850 150"
+          ).split()
+
+          vx, vy, vw, vh = map(float, viewbox)
+
+          bx = vx + 16
+          by = vy + vh - 19
+          bw = vw - 32
+          bh = 8
+
+          # ANIMATED LOWER BAR
+
+          bar = f"""
+          <defs>
+            <clipPath id="eclipseBarClip">
+              <rect x="{bx}" y="{by}"
+                width="{bw}" height="{bh}"
+                rx="3"/>
+            </clipPath>
+          </defs>
+
+          <g>
+
+            <rect
+              x="{bx}" y="{by}"
+              width="{bw}" height="{bh}"
+              rx="3"
+              fill="url(#metalBase)"
+              opacity="0.65"/>
+
+            <g clip-path="url(#eclipseBarClip)">
+
+              <rect
+                x="{bx-160}" y="{by}"
+                width="160" height="{bh}"
+                fill="url(#metalShine)">
+
+                <animate
+                  attributeName="x"
+                  from="{bx-160}"
+                  to="{bx+bw+160}"
+                  dur="3s"
+                  repeatCount="indefinite"/>
+
+              </rect>
+
+            </g>
+
+            <rect
+              x="{bx}" y="{by}"
+              width="{bw}" height="{bh}"
+              rx="3"
+              fill="none"
+              stroke="white"
+              stroke-width="0.6">
+
+              <animate
+                attributeName="opacity"
+                values="0.2;1;0.2"
+                dur="2s"
+                repeatCount="indefinite"/>
+
+            </rect>
+
+          </g>
+          """
+
+          # PARTICLES ABOVE BAR
+
+          for i in range(35):
+              x = bx + i * bw / 34
+
+              bar += f"""
+              <circle class="barSpark"
+                cx="{x}" cy="{by-4}"
+                r="0.8"
+                fill="white"
+                style="animation-delay:-{i*0.12}s"/>
+              """
+
+          # FINAL SVG
+
           effects = (
               "<style>" + styles + "</style>"
+              + defs
               + '<g aria-hidden="true">'
               + "".join(decorations)
               + "</g>"
+              + bar
           )
 
           svg = svg.replace(
@@ -180,281 +402,13 @@ jobs:
           )
 
           ET.fromstring(svg)
+
           file.write_text(svg)
 
-          print("Gothic Snake generated successfully")
+          print("Gothic Eclipse V8 generated successfully")
           PY
 
-            - name: Eclipse Effects
-        run: |
-          python3 <<'PY'
-          from pathlib import Path
-          import random
-          import re
-          import xml.etree.ElementTree as ET
-
-          file = Path("dist/gothic-snake-v6.svg")
-          svg = file.read_text()
-
-          random.seed(66)
-
-          effects = """
-          <style>
-
-          @keyframes eclipseGlow {
-            0%, 100% {
-              filter: drop-shadow(0 0 2px white);
-            }
-            50% {
-              filter: drop-shadow(0 0 7px white);
-            }
-          }
-
-          @keyframes eclipseWave {
-            0%, 100% { opacity: 0.15; }
-            40% { opacity: 1; }
-            70% { opacity: 0.4; }
-          }
-
-          @keyframes eclipseFloat {
-            0% {
-              transform: translateY(5px);
-              opacity: 0;
-            }
-            50% {
-              opacity: 0.9;
-            }
-            100% {
-              transform: translateY(-8px);
-              opacity: 0;
-            }
-          }
-
-          @keyframes eclipseOrbit {
-            from {
-              transform: rotate(0deg);
-            }
-            to {
-              transform: rotate(360deg);
-            }
-          }
-
-          @keyframes eclipseTwinkle {
-            0%, 100% { opacity: 0.1; }
-            50% { opacity: 1; }
-          }
-
-          .s.s0 {
-            animation-name: s0, eclipseGlow;
-            animation-duration: inherit;
-            animation-iteration-count: infinite;
-          }
-
-          .shadowSquare {
-            animation: eclipseWave 2.5s infinite;
-            filter: drop-shadow(0 0 4px white);
-          }
-
-          .shadowStar {
-            animation: eclipseFloat 3s infinite;
-            filter: drop-shadow(0 0 3px white);
-          }
-
-          .eclipseDust {
-            animation: eclipseFloat 4s infinite;
-          }
-
-          .eclipseSpark {
-            animation: eclipseTwinkle 1.5s infinite;
-            filter: drop-shadow(0 0 3px white);
-          }
-
-          .eclipseOrbit {
-            transform-origin: 8px 8px;
-            animation: eclipseOrbit 2s linear infinite;
-          }
-
-          </style>
-
-          <defs>
-            <linearGradient id="eclipseMetal"
-                x1="0%" y1="0%"
-                x2="100%" y2="0%">
-
-              <stop offset="0%" stop-color="#444444"/>
-
-              <stop offset="25%" stop-color="#aaaaaa"/>
-
-              <stop offset="50%" stop-color="#ffffff">
-                <animate attributeName="offset"
-                  values="0;1;0"
-                  dur="4s"
-                  repeatCount="indefinite"/>
-              </stop>
-
-              <stop offset="75%" stop-color="#aaaaaa"/>
-
-              <stop offset="100%" stop-color="#444444"/>
-
-            </linearGradient>
-          </defs>
-          """
-
-          # Preserve original movement timing
-          duration = re.search(
-              r'animation:\s*none\s+linear\s+([\d.]+ms)',
-              svg
-          )
-
-          if duration:
-              effects = effects.replace(
-                  "animation-duration: inherit;",
-                  f"animation-duration: {duration.group(1)}, 2s;"
-              )
-          else:
-              effects = effects.replace(
-                  "animation-name: s0, eclipseGlow;",
-                  "filter: drop-shadow(0 0 6px white);"
-              ).replace(
-                  "animation-duration: inherit;",
-                  ""
-              )
-
-          # Floating particles
-          particles = []
-
-          for i in range(100):
-              x = random.randint(0, 830)
-              y = random.randint(0, 110)
-              r = random.uniform(0.3, 1.4)
-              delay = random.uniform(0, 6)
-
-              particles.append(f"""
-                <circle
-                  class="eclipseDust"
-                  cx="{x}"
-                  cy="{y}"
-                  r="{r}"
-                  fill="white"
-                  style="animation-delay:-{delay}s"
-                />
-              """)
-
-          # Orbiting particles around the head
-          orbit = """
-          <g class="s s0">
-            <g class="eclipseOrbit"
-               style="fill:white;stroke:none">
-
-              <circle cx="8" cy="-6" r="1.3"/>
-              <circle cx="22" cy="8" r="0.9"/>
-              <circle cx="8" cy="22" r="1.3"/>
-              <circle cx="-6" cy="8" r="0.9"/>
-
-            </g>
-          </g>
-          """
-
-          head = re.search(
-              r'<rect\b[^>]*class="s s0"[^>]*/>',
-              svg
-          )
-
-          if head:
-              svg = svg.replace(
-                  head.group(0),
-                  head.group(0) + orbit,
-                  1
-              )
-
-          # Locate the original bottom bar
-          bars = []
-
-          for match in re.finditer(r'<rect\b[^>]*/>', svg):
-              tag = match.group(0)
-
-              w = re.search(r'\bwidth="([\d.]+)"', tag)
-              h = re.search(r'\bheight="([\d.]+)"', tag)
-              y = re.search(r'\by="([\d.]+)"', tag)
-
-              if w and h and y:
-                  if float(w.group(1)) > 100 and float(y.group(1)) > 100:
-                      bars.append(match)
-
-          bar_effects = ""
-
-          if bars:
-              bar = max(
-                  bars,
-                  key=lambda m: float(
-                      re.search(
-                          r'\bwidth="([\d.]+)"',
-                          m.group(0)
-                      ).group(1)
-                  )
-              )
-
-              tag = bar.group(0)
-
-              def attr(name, default):
-                  m = re.search(
-                      rf'\b{name}="([\d.-]+)"',
-                      tag
-                  )
-                  return float(m.group(1)) if m else default
-
-              bx = attr("x", 0)
-              by = attr("y", 120)
-              bw = attr("width", 830)
-              bh = attr("height", 8)
-
-              bar_effects = f"""
-              <rect
-                x="{bx}"
-                y="{by}"
-                width="{bw}"
-                height="{bh}"
-                rx="2"
-                fill="url(#eclipseMetal)"
-                opacity="0.65">
-
-                <animate
-                  attributeName="opacity"
-                  values="0.35;0.85;0.35"
-                  dur="3s"
-                  repeatCount="indefinite"/>
-
-              </rect>
-              """
-
-              for i in range(30):
-                  px = bx + i * bw / 30
-
-                  bar_effects += f"""
-                  <circle
-                    class="eclipseSpark"
-                    cx="{px}"
-                    cy="{by-4}"
-                    r="0.8"
-                    fill="white"
-                    style="animation-delay:-{i*0.12}s"
-                  />
-                  """
-
-          svg = svg.replace(
-              "</svg>",
-              effects
-              + "".join(particles)
-              + bar_effects
-              + "</svg>"
-          )
-
-          ET.fromstring(svg)
-
-          Path("dist/gothic-snake-v7.svg").write_text(svg)
-
-          print("Eclipse effects generated successfully")
-          PY- name: Publish Snake
+      - name: Publish Snake
         uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
