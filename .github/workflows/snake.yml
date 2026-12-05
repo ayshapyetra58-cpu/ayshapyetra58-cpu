@@ -21,80 +21,89 @@ jobs:
         with:
           github_user_name: ayshapyetra58-cpu
           outputs: |
-            dist/gothic-snake-v4.svg?color_snake=white&color_dots=%23222222,%23555555,%23888888,%23BBBBBB,%23EEEEEE
+            dist/gothic-snake-v6.svg?color_snake=white&color_dots=%23222222,%23555555,%23888888,%23BBBBBB,%23EEEEEE
 
-      - name: Long Gothic Snake
+      - name: Gothic Effects
         run: |
           python3 <<'PY'
           from pathlib import Path
           import re
+          import random
+          import xml.etree.ElementTree as ET
 
-          file = Path("dist/gothic-snake-v4.svg")
+          file = Path("dist/gothic-snake-v6.svg")
           svg = file.read_text()
 
-          pattern = r'<rect\b[^>]*class="s s3"[^>]*/>'
-          tail = re.search(pattern, svg)
+          random.seed(15)
 
-          if not tail:
-              raise RuntimeError("Snake tail not found")
-
-          extra = []
-
-          for i in range(4, 12):
-              segment = tail.group(0).replace(
-                  'class="s s3"',
-                  f'class="s s3 tail{i}"'
-              )
-              extra.append(segment)
-
-          svg = svg.replace(
-              tail.group(0),
-              "".join(reversed(extra)) + tail.group(0),
-              1
+          tail = re.search(
+              r'<rect\b[^>]*class="s s3"[^>]*/>',
+              svg
           )
 
-          colors = [
-              "#FFFFFF", "#EEEEEE", "#DDDDDD",
-              "#CCCCCC", "#BBBBBB", "#AAAAAA",
-              "#999999", "#888888", "#777777",
-              "#666666", "#555555", "#444444"
-          ]
+          if tail:
+              extra = []
+
+              for i in range(4, 12):
+                  segment = tail.group(0).replace(
+                      'class="s s3"',
+                      f'class="s s3 tail{i}"'
+                  )
+                  extra.append(segment)
+
+              svg = svg.replace(
+                  tail.group(0),
+                  "".join(reversed(extra)) + tail.group(0),
+                  1
+              )
 
           styles = """
           .s {
-            stroke: #ffffff;
+            stroke: white;
             stroke-width: 0.5;
             filter: drop-shadow(0 0 2px white);
           }
 
           .s.s0 {
-            filter: drop-shadow(0 0 5px white);
+            fill: white;
+            filter: drop-shadow(0 0 6px white);
           }
 
-          @keyframes gothicPulse {
-            0%, 100% { opacity: 0.4; }
+          .s.s1 { fill: #eeeeee; }
+          .s.s2 { fill: #cccccc; }
+          .s.s3 { fill: #aaaaaa; }
+
+          @keyframes shadowPulse {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.85; }
+          }
+
+          @keyframes starPulse {
+            0%, 100% { opacity: 0.15; }
             50% { opacity: 1; }
           }
 
+          .shadowSquare {
+            filter: drop-shadow(0 0 3px white);
+            animation: shadowPulse 3s infinite;
+          }
+
+          .shadowStar {
+            filter: drop-shadow(0 0 2px white);
+            animation: starPulse 2s infinite;
+          }
+
           .particle {
-            animation: gothicPulse 1s infinite;
+            animation: starPulse 1s infinite;
           }
           """
 
-          for i in range(4):
-              styles += f"""
-              .s.s{i} {{
-                fill: {colors[i]};
-              }}
-              """
-
           for i in range(4, 12):
-              delay = (i - 3) * 100
+              shade = 200 - (i - 4) * 17
               styles += f"""
               .s.tail{i} {{
-                fill: {colors[i]};
-                animation-delay: {delay}ms;
-                opacity: {1 - (i-3)*0.045};
+                fill: rgb({shade},{shade},{shade});
+                animation-delay: {(i-3)*100}ms;
               }}
               """
 
@@ -104,148 +113,79 @@ jobs:
           )
 
           if head:
-              decoration = """
+              eyes = """
               <g class="s s0">
                 <circle cx="5" cy="6" r="1.2"
-                        style="fill:black;stroke:none"/>
+                  style="fill:black;stroke:none"/>
                 <circle cx="11" cy="6" r="1.2"
-                        style="fill:black;stroke:none"/>
+                  style="fill:black;stroke:none"/>
                 <circle class="particle"
-                        cx="-3" cy="6" r="1"/>
+                  cx="-3" cy="6" r="1"/>
                 <circle class="particle"
-                        cx="19" cy="10" r="1.2"/>
+                  cx="19" cy="10" r="1.2"/>
                 <circle class="particle"
-                        cx="8" cy="-4" r="1"/>
+                  cx="8" cy="-4" r="1"/>
                 <circle class="particle"
-                        cx="8" cy="20" r="1"/>
+                  cx="8" cy="20" r="1"/>
               </g>
               """
 
               svg = svg.replace(
                   head.group(0),
-                  head.group(0) + decoration,
+                  head.group(0) + eyes,
                   1
               )
 
-          svg = svg.replace(
-              "</svg>",
-              "<style>" + styles + "</style></svg>"
-          )
-
-          file.write_text(svg)
-          PY
-
-           - name: Add Shadow Particles
-        run: |
-          python3 <<'PY'
-          from pathlib import Path
-          import random
-
-          file = Path("dist/gothic-snake-v4.svg")
-          svg = file.read_text()
-
-          random.seed(15)
-
-          effects = """
-          <style>
-            @keyframes shadowPulse {
-              0%, 100% {
-                opacity: 0.12;
-              }
-              50% {
-                opacity: 0.85;
-              }
-            }
-
-            @keyframes starPulse {
-              0%, 100% {
-                opacity: 0.1;
-              }
-              50% {
-                opacity: 1;
-              }
-            }
-
-            .shadowSquare {
-              filter: drop-shadow(0 0 3px white);
-              animation: shadowPulse 3s infinite;
-            }
-
-            .shadowStar {
-              filter: drop-shadow(0 0 2px white);
-              animation: starPulse 2s infinite;
-            }
-
-            .s.s0 {
-              filter: drop-shadow(0 0 6px white);
-            }
-
-            .particle {
-              filter: drop-shadow(0 0 3px white);
-            }
-          </style>
-          """
-
-          squares = []
+          decorations = []
 
           for i in range(65):
               x = random.randint(0, 51) * 16 + 5
               y = random.randint(0, 6) * 16 + 5
-              color = random.choice([
-                  "#FFFFFF",
-                  "#DDDDDD",
-                  "#AAAAAA",
-                  "#777777"
-              ])
               delay = random.uniform(0, 5)
+              color = random.choice(
+                  ["#ffffff", "#cccccc", "#999999"]
+              )
 
-              squares.append(f'''
-                <rect
-                  class="shadowSquare"
-                  x="{x}"
-                  y="{y}"
-                  width="6"
-                  height="6"
-                  rx="1.5"
-                  fill="{color}"
-                  style="animation-delay:-{delay}s"
-                />
-              ''')
-
-          stars = []
+              decorations.append(f"""
+              <rect class="shadowSquare"
+                x="{x}" y="{y}"
+                width="6" height="6"
+                rx="1.5" fill="{color}"
+                style="animation-delay:-{delay}s"/>
+              """)
 
           for i in range(45):
               x = random.randint(0, 830)
               y = random.randint(0, 110)
               delay = random.uniform(0, 4)
+              radius = random.uniform(0.4, 1.2)
 
-              stars.append(f'''
-                <circle
-                  class="shadowStar"
-                  cx="{x}"
-                  cy="{y}"
-                  r="{random.uniform(0.4, 1.2)}"
-                  fill="#FFFFFF"
-                  style="animation-delay:-{delay}s"
-                />
-              ''')
+              decorations.append(f"""
+              <circle class="shadowStar"
+                cx="{x}" cy="{y}" r="{radius}"
+                fill="#ffffff"
+                style="animation-delay:-{delay}s"/>
+              """)
 
-          decoration = (
-              effects
+          effects = (
+              "<style>" + styles + "</style>"
               + '<g aria-hidden="true">'
-              + "".join(squares)
-              + "".join(stars)
-              + '</g>'
+              + "".join(decorations)
+              + "</g>"
           )
 
           svg = svg.replace(
               "</svg>",
-              decoration + "</svg>"
+              effects + "</svg>"
           )
 
-          Path("dist/gothic-snake-v5.svg").write_text(svg)
+          ET.fromstring(svg)
+          file.write_text(svg)
+
+          print("Gothic Snake generated successfully")
           PY
-          - name: Publish Snake
+
+      - name: Publish Snake
         uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
