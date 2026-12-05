@@ -111,8 +111,8 @@ Olá! Sou Aysha, de Vargem Grande Paulista – SP. Entusiasta de tecnologia, Eng
 
   <p>━━━━━━━━━━━━༺ ♱ ༻━━━━━━━━━━━━</p>
 
-  <i>In darkness, knowledge shines.</i>
+  <h3>𝕼𝖚𝖆𝖓𝖉𝖔 𝖊𝖘𝖙𝖎𝖛𝖊𝖗 𝖕𝖊𝖗𝖉𝖎𝖉𝖔 𝖓𝖆 𝖊𝖘𝖈𝖚𝖗𝖎𝖉𝖆̃𝖔, 𝖕𝖗𝖔𝖈𝖚𝖗𝖊 𝖆 𝖑𝖚𝖟.</h3>
 
-  <h3>𓆩 ♱ 𓆪</h3>
+  <h3> ♱ </h3>
 
 </div>
