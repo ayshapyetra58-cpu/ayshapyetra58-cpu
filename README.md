@@ -101,11 +101,15 @@ Olá! Sou Aysha, de Vargem Grande Paulista – SP. Entusiasta de tecnologia, Eng
 
 </p>
 
-<picture align="center">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/paulopontodev/paulopontodev/output/github-contribution-grid-snake-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/paulopontodev/paulopontodev/output/github-contribution-grid-snake-dark.svg">
-  <img align="center" alt="github contribution grid snake animation" src="https://raw.githubusercontent.com/paulopontodev/paulopontodev/output/github-contribution-grid-snake.svg">
-</picture>
+<div align="center">
+
+  <img
+    width="100%"
+    alt="Gothic Snake Animation"
+    src="https://raw.githubusercontent.com/ayshapyetra58-cpu/ayshavoid/output/snake-gothic.svg"
+  />
+
+</div>
 
 <div align="center">
 
