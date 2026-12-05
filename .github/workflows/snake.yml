@@ -135,7 +135,117 @@ jobs:
           file.write_text(svg)
           PY
 
-      - name: Publish Snake
+           - name: Add Shadow Particles
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          import random
+
+          file = Path("dist/gothic-snake-v4.svg")
+          svg = file.read_text()
+
+          random.seed(15)
+
+          effects = """
+          <style>
+            @keyframes shadowPulse {
+              0%, 100% {
+                opacity: 0.12;
+              }
+              50% {
+                opacity: 0.85;
+              }
+            }
+
+            @keyframes starPulse {
+              0%, 100% {
+                opacity: 0.1;
+              }
+              50% {
+                opacity: 1;
+              }
+            }
+
+            .shadowSquare {
+              filter: drop-shadow(0 0 3px white);
+              animation: shadowPulse 3s infinite;
+            }
+
+            .shadowStar {
+              filter: drop-shadow(0 0 2px white);
+              animation: starPulse 2s infinite;
+            }
+
+            .s.s0 {
+              filter: drop-shadow(0 0 6px white);
+            }
+
+            .particle {
+              filter: drop-shadow(0 0 3px white);
+            }
+          </style>
+          """
+
+          squares = []
+
+          for i in range(65):
+              x = random.randint(0, 51) * 16 + 5
+              y = random.randint(0, 6) * 16 + 5
+              color = random.choice([
+                  "#FFFFFF",
+                  "#DDDDDD",
+                  "#AAAAAA",
+                  "#777777"
+              ])
+              delay = random.uniform(0, 5)
+
+              squares.append(f'''
+                <rect
+                  class="shadowSquare"
+                  x="{x}"
+                  y="{y}"
+                  width="6"
+                  height="6"
+                  rx="1.5"
+                  fill="{color}"
+                  style="animation-delay:-{delay}s"
+                />
+              ''')
+
+          stars = []
+
+          for i in range(45):
+              x = random.randint(0, 830)
+              y = random.randint(0, 110)
+              delay = random.uniform(0, 4)
+
+              stars.append(f'''
+                <circle
+                  class="shadowStar"
+                  cx="{x}"
+                  cy="{y}"
+                  r="{random.uniform(0.4, 1.2)}"
+                  fill="#FFFFFF"
+                  style="animation-delay:-{delay}s"
+                />
+              ''')
+
+          decoration = (
+              effects
+              + '<g aria-hidden="true">'
+              + "".join(squares)
+              + "".join(stars)
+              + '</g>'
+          )
+
+          svg = svg.replace(
+              "</svg>",
+              decoration + "</svg>"
+          )
+
+          Path("dist/gothic-snake-v5.svg").write_text(svg)
+          PY
+          - name: Publish Snake
         uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
