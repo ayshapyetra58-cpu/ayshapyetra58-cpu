@@ -22,7 +22,52 @@ jobs:
         with:
           github_user_name: ayshapyetra58-cpu
           outputs: |
-            dist/snake-gothic.svg?palette=github-dark&color_snake=#FFFFFF&color_dots=#1B1B1B,#383838,#666666,#999999,#CCCCCC
+            dist/snake-gothic.svg?palette=github-dark&color_snake=#FFFFFF&color_dots=#181818,#404040,#777777,#BBBBBB,#EEEEEE
+
+      - name: Add Gothic Effects
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+
+          file = Path("dist/snake-gothic.svg")
+          svg = file.read_text()
+
+          effects = """
+          <style>
+            rect[fill="#FFFFFF"],
+            rect[fill="#ffffff"],
+            rect[fill="#fff"],
+            rect[fill="white"],
+            .s {
+              filter: url(#gothicGlow);
+            }
+
+            @keyframes gothicPulse {
+              0%, 100% { flood-opacity: 0.5; }
+              50% { flood-opacity: 1; }
+            }
+
+            #gothicLight {
+              animation: gothicPulse 2s ease-in-out infinite;
+            }
+          </style>
+
+          <defs>
+            <filter id="gothicGlow"
+                    x="-100%" y="-100%"
+                    width="300%" height="300%">
+              <feDropShadow
+                id="gothicLight"
+                dx="0" dy="0"
+                stdDeviation="2.5"
+                flood-color="#FFFFFF"/>
+            </filter>
+          </defs>
+          """
+
+          svg = svg.replace("</svg>", effects + "</svg>")
+          file.write_text(svg)
+          PY
 
       - name: Publish Snake
         uses: crazy-max/ghaction-github-pages@v4
