@@ -21,89 +21,117 @@ jobs:
         with:
           github_user_name: ayshapyetra58-cpu
           outputs: |
-            dist/gothic-snake-v3.svg?color_snake=white&color_dots=%23222222,%23555555,%23888888,%23BBBBBB,%23EEEEEE
+            dist/gothic-snake-v4.svg?color_snake=white&color_dots=%23222222,%23555555,%23888888,%23BBBBBB,%23EEEEEE
 
-      - name: Gothic Effects
+      - name: Long Gothic Snake
         run: |
           python3 <<'PY'
           from pathlib import Path
           import re
 
-          file = Path("dist/gothic-snake-v3.svg")
+          file = Path("dist/gothic-snake-v4.svg")
           svg = file.read_text()
 
-          effects = """
-          <style>
-            .s {
-              fill: #cccccc;
-              stroke: #ffffff;
-              stroke-width: 0.7;
-              filter: drop-shadow(0 0 2px white);
-            }
+          pattern = r'<rect\b[^>]*class="s s3"[^>]*/>'
+          tail = re.search(pattern, svg)
 
-            .s.s0 {
-              fill: #ffffff;
-              stroke-width: 1.2;
-              filter: drop-shadow(0 0 4px white);
-            }
+          if not tail:
+              raise RuntimeError("Snake tail not found")
 
-            .s.s1 {
-              fill: #dddddd;
-            }
+          extra = []
 
-            .s.s2 {
-              fill: #999999;
-            }
+          for i in range(4, 12):
+              segment = tail.group(0).replace(
+                  'class="s s3"',
+                  f'class="s s3 tail{i}"'
+              )
+              extra.append(segment)
 
-            .s.s3 {
-              fill: #777777;
-              opacity: 0.8;
-            }
+          svg = svg.replace(
+              tail.group(0),
+              "".join(reversed(extra)) + tail.group(0),
+              1
+          )
 
-            @keyframes ghostPulse {
-              0%, 100% { opacity: 0.4; }
-              50% { opacity: 1; }
-            }
+          colors = [
+              "#FFFFFF", "#EEEEEE", "#DDDDDD",
+              "#CCCCCC", "#BBBBBB", "#AAAAAA",
+              "#999999", "#888888", "#777777",
+              "#666666", "#555555", "#444444"
+          ]
 
-            .ghostParticle {
-              fill: white;
-              animation: ghostPulse 1.2s infinite;
-            }
-          </style>
+          styles = """
+          .s {
+            stroke: #ffffff;
+            stroke-width: 0.5;
+            filter: drop-shadow(0 0 2px white);
+          }
+
+          .s.s0 {
+            filter: drop-shadow(0 0 5px white);
+          }
+
+          @keyframes gothicPulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+          }
+
+          .particle {
+            animation: gothicPulse 1s infinite;
+          }
           """
 
-          def decorate_head(match):
-              rect = match.group(0)
-              return rect + """
+          for i in range(4):
+              styles += f"""
+              .s.s{i} {{
+                fill: {colors[i]};
+              }}
+              """
+
+          for i in range(4, 12):
+              delay = (i - 3) * 100
+              styles += f"""
+              .s.tail{i} {{
+                fill: {colors[i]};
+                animation-delay: {delay}ms;
+                opacity: {1 - (i-3)*0.045};
+              }}
+              """
+
+          head = re.search(
+              r'<rect\b[^>]*class="s s0"[^>]*/>',
+              svg
+          )
+
+          if head:
+              decoration = """
               <g class="s s0">
-                <circle cx="5" cy="5" r="1.2"
-                        style="fill:#000;stroke:none"/>
-                <circle cx="11" cy="5" r="1.2"
-                        style="fill:#000;stroke:none"/>
-                <circle class="ghostParticle"
-                        cx="-3" cy="5" r="1"/>
-                <circle class="ghostParticle"
-                        cx="19" cy="11" r="1.3"/>
-                <circle class="ghostParticle"
-                        cx="8" cy="-4" r="0.8"/>
-                <circle class="ghostParticle"
-                        cx="5" cy="20" r="1"/>
+                <circle cx="5" cy="6" r="1.2"
+                        style="fill:black;stroke:none"/>
+                <circle cx="11" cy="6" r="1.2"
+                        style="fill:black;stroke:none"/>
+                <circle class="particle"
+                        cx="-3" cy="6" r="1"/>
+                <circle class="particle"
+                        cx="19" cy="10" r="1.2"/>
+                <circle class="particle"
+                        cx="8" cy="-4" r="1"/>
+                <circle class="particle"
+                        cx="8" cy="20" r="1"/>
               </g>
               """
 
-          svg = re.sub(
-              r'<rect\b[^>]*class="s s0"[^>]*/>',
-              decorate_head,
-              svg
+              svg = svg.replace(
+                  head.group(0),
+                  head.group(0) + decoration,
+                  1
+              )
+
+          svg = svg.replace(
+              "</svg>",
+              "<style>" + styles + "</style></svg>"
           )
 
-          svg = re.sub(
-              r'(\d+)ms',
-              lambda m: str(max(1, int(int(m.group(1)) * 0.75))) + "ms",
-              svg
-          )
-
-          svg = svg.replace("</svg>", effects + "</svg>")
           file.write_text(svg)
           PY
 
