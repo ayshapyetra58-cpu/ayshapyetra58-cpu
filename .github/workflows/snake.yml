@@ -185,7 +185,276 @@ jobs:
           print("Gothic Snake generated successfully")
           PY
 
-      - name: Publish Snake
+            - name: Eclipse Effects
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          import random
+          import re
+          import xml.etree.ElementTree as ET
+
+          file = Path("dist/gothic-snake-v6.svg")
+          svg = file.read_text()
+
+          random.seed(66)
+
+          effects = """
+          <style>
+
+          @keyframes eclipseGlow {
+            0%, 100% {
+              filter: drop-shadow(0 0 2px white);
+            }
+            50% {
+              filter: drop-shadow(0 0 7px white);
+            }
+          }
+
+          @keyframes eclipseWave {
+            0%, 100% { opacity: 0.15; }
+            40% { opacity: 1; }
+            70% { opacity: 0.4; }
+          }
+
+          @keyframes eclipseFloat {
+            0% {
+              transform: translateY(5px);
+              opacity: 0;
+            }
+            50% {
+              opacity: 0.9;
+            }
+            100% {
+              transform: translateY(-8px);
+              opacity: 0;
+            }
+          }
+
+          @keyframes eclipseOrbit {
+            from {
+              transform: rotate(0deg);
+            }
+            to {
+              transform: rotate(360deg);
+            }
+          }
+
+          @keyframes eclipseTwinkle {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 1; }
+          }
+
+          .s.s0 {
+            animation-name: s0, eclipseGlow;
+            animation-duration: inherit;
+            animation-iteration-count: infinite;
+          }
+
+          .shadowSquare {
+            animation: eclipseWave 2.5s infinite;
+            filter: drop-shadow(0 0 4px white);
+          }
+
+          .shadowStar {
+            animation: eclipseFloat 3s infinite;
+            filter: drop-shadow(0 0 3px white);
+          }
+
+          .eclipseDust {
+            animation: eclipseFloat 4s infinite;
+          }
+
+          .eclipseSpark {
+            animation: eclipseTwinkle 1.5s infinite;
+            filter: drop-shadow(0 0 3px white);
+          }
+
+          .eclipseOrbit {
+            transform-origin: 8px 8px;
+            animation: eclipseOrbit 2s linear infinite;
+          }
+
+          </style>
+
+          <defs>
+            <linearGradient id="eclipseMetal"
+                x1="0%" y1="0%"
+                x2="100%" y2="0%">
+
+              <stop offset="0%" stop-color="#444444"/>
+
+              <stop offset="25%" stop-color="#aaaaaa"/>
+
+              <stop offset="50%" stop-color="#ffffff">
+                <animate attributeName="offset"
+                  values="0;1;0"
+                  dur="4s"
+                  repeatCount="indefinite"/>
+              </stop>
+
+              <stop offset="75%" stop-color="#aaaaaa"/>
+
+              <stop offset="100%" stop-color="#444444"/>
+
+            </linearGradient>
+          </defs>
+          """
+
+          # Preserve original movement timing
+          duration = re.search(
+              r'animation:\s*none\s+linear\s+([\d.]+ms)',
+              svg
+          )
+
+          if duration:
+              effects = effects.replace(
+                  "animation-duration: inherit;",
+                  f"animation-duration: {duration.group(1)}, 2s;"
+              )
+          else:
+              effects = effects.replace(
+                  "animation-name: s0, eclipseGlow;",
+                  "filter: drop-shadow(0 0 6px white);"
+              ).replace(
+                  "animation-duration: inherit;",
+                  ""
+              )
+
+          # Floating particles
+          particles = []
+
+          for i in range(100):
+              x = random.randint(0, 830)
+              y = random.randint(0, 110)
+              r = random.uniform(0.3, 1.4)
+              delay = random.uniform(0, 6)
+
+              particles.append(f"""
+                <circle
+                  class="eclipseDust"
+                  cx="{x}"
+                  cy="{y}"
+                  r="{r}"
+                  fill="white"
+                  style="animation-delay:-{delay}s"
+                />
+              """)
+
+          # Orbiting particles around the head
+          orbit = """
+          <g class="s s0">
+            <g class="eclipseOrbit"
+               style="fill:white;stroke:none">
+
+              <circle cx="8" cy="-6" r="1.3"/>
+              <circle cx="22" cy="8" r="0.9"/>
+              <circle cx="8" cy="22" r="1.3"/>
+              <circle cx="-6" cy="8" r="0.9"/>
+
+            </g>
+          </g>
+          """
+
+          head = re.search(
+              r'<rect\b[^>]*class="s s0"[^>]*/>',
+              svg
+          )
+
+          if head:
+              svg = svg.replace(
+                  head.group(0),
+                  head.group(0) + orbit,
+                  1
+              )
+
+          # Locate the original bottom bar
+          bars = []
+
+          for match in re.finditer(r'<rect\b[^>]*/>', svg):
+              tag = match.group(0)
+
+              w = re.search(r'\bwidth="([\d.]+)"', tag)
+              h = re.search(r'\bheight="([\d.]+)"', tag)
+              y = re.search(r'\by="([\d.]+)"', tag)
+
+              if w and h and y:
+                  if float(w.group(1)) > 100 and float(y.group(1)) > 100:
+                      bars.append(match)
+
+          bar_effects = ""
+
+          if bars:
+              bar = max(
+                  bars,
+                  key=lambda m: float(
+                      re.search(
+                          r'\bwidth="([\d.]+)"',
+                          m.group(0)
+                      ).group(1)
+                  )
+              )
+
+              tag = bar.group(0)
+
+              def attr(name, default):
+                  m = re.search(
+                      rf'\b{name}="([\d.-]+)"',
+                      tag
+                  )
+                  return float(m.group(1)) if m else default
+
+              bx = attr("x", 0)
+              by = attr("y", 120)
+              bw = attr("width", 830)
+              bh = attr("height", 8)
+
+              bar_effects = f"""
+              <rect
+                x="{bx}"
+                y="{by}"
+                width="{bw}"
+                height="{bh}"
+                rx="2"
+                fill="url(#eclipseMetal)"
+                opacity="0.65">
+
+                <animate
+                  attributeName="opacity"
+                  values="0.35;0.85;0.35"
+                  dur="3s"
+                  repeatCount="indefinite"/>
+
+              </rect>
+              """
+
+              for i in range(30):
+                  px = bx + i * bw / 30
+
+                  bar_effects += f"""
+                  <circle
+                    class="eclipseSpark"
+                    cx="{px}"
+                    cy="{by-4}"
+                    r="0.8"
+                    fill="white"
+                    style="animation-delay:-{i*0.12}s"
+                  />
+                  """
+
+          svg = svg.replace(
+              "</svg>",
+              effects
+              + "".join(particles)
+              + bar_effects
+              + "</svg>"
+          )
+
+          ET.fromstring(svg)
+
+          Path("dist/gothic-snake-v7.svg").write_text(svg)
+
+          print("Eclipse effects generated successfully")
+          PY- name: Publish Snake
         uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
