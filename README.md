@@ -106,7 +106,7 @@ Olá! Sou Aysha, de Vargem Grande Paulista – SP. Entusiasta de tecnologia, Eng
   <img
     width="100%"
     alt="Gothic Eclipse Snake"
-    src="https://raw.githubusercontent.com/ayshapyetra58-cpu/ayshapyetra58-cpu/output/gothic-snake-v8.svg"
+    src="https://raw.githubusercontent.com/ayshapyetra58-cpu/ayshapyetra58-cpu/gothic-output/gothic-snake-v8.svg"
   />
 
 </div>
